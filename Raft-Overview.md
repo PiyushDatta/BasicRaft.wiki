@@ -114,14 +114,99 @@ Now if you have random timeouts, then you are less likely to hit this type of sc
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/0b58706e-a7f4-4961-963e-d92292eebbdb)
 
-### Scenario 10 - Leader node receives majority/consensus on committing the value to the log entry
+### Scenario 11 - Leader node receives majority/consensus on committing the value to the log entry
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/19008eab-f0ab-4073-b3cb-71e05dbb58f3)
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/e598ccb6-97fb-4d02-9ef7-2198c0b41fe1)
 
+#### Another scenario where client issues a request to commit a proposed value to the log entries
 
-## Raft leader election
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/c425de79-1af7-49dc-b8d9-cc920c973a51)
+
+Leader appends value in entries log, and then sends requests to other nodes to append the same value in their entry logs
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/32148a61-687e-4c65-8614-a2ebe1e727fa)
+
+Follower nodes receive the request, reset their election timeout, and append the value in their entry logs
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/3faa762c-5e50-4bb3-a206-60eb60128eca)
+
+Leader node gets consensus (majority vote) and commits the value proposed to its log entries and sends client success
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/274cb921-a2b4-4e94-95a5-7a19490c1161)
+
+The next heartbeat write from the leader updates the commit index for the follower nodes
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/91448b5b-8f7a-41ba-8191-fa0d4ae08a59)
+
+The followers receive the request, reset timer, update commit index, and send vote back for heartbeat (majority respond)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/8896a69c-4550-44ce-a3d9-9640ff047402)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/eb7e9fc1-afcb-4646-9b65-72309490a984)
+
+
+## Failure scenarios
+
+### Scenario 1 - Leader crashes after getting consensus on proposed log entry/value, but before sending heartbeat to followers to update commit index
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/a119829d-9514-49c0-bd4f-7fd78c200e73)
+
+Crash leader node (n4)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/b604662e-cb9d-40cc-b5b7-1073016b4c2f)
+
+Leader election happens
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/8379d0df-9fa2-4a99-a529-4de7ba876d2e)
+
+Node n5 got majority of votes and becomes leader
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/53e25deb-831a-4775-8918-da3beada0efc)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/a5ff5ee5-cfa1-4a2f-97ba-b6dd0f2f51c8)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/913c79ac-344e-4fe2-b822-9981c3f14f03)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/6c23b164-1b31-4450-b31a-5f2918f9546e)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/60226ac7-e1a4-4b22-91d1-9436e40e2c04)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/cd731443-45b1-4643-adeb-5cdd6d3450ed)
+
+Now all nodes are back to regular state with the commit index of the followers and all nodes become updated.
+
+If we propose a new value now, the term number stamped to the value is 2. Because we increased the term number by 1 because we went through a leader election. Every election we increase the term number by 1.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/b947e19f-4484-492a-9310-f10502b51b22)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/20cb9274-21d7-447d-83ff-fb275b2508c4)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/4c19ec77-e0e8-4847-b6eb-df151a0bfa62)
+
+After another heartbeat write from leader node, the commit indexes get updated
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/318e46fc-2301-4452-ab82-fcebcf1d4b65)
+
+### Scenario 2 - Catching up nodes that come back up from a crash
+
+From the below state, lets see what happens when we try to bring node n4 back up.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/142a8fe0-fefc-41a1-9267-f0aca135291a)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/9c561dfb-de8c-4d5d-b721-dd3afcb90d95)
+
+Node n4 is now up and leader node knows, leader node sends regular hearbeat write, but now also sends to node n4
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/f8522af6-011a-4719-a42c-dc3737284ba2)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/72c8fbef-1135-43e3-b2e1-26dc1f533398)
+
+As shown, the newly up node n4 has updated its entries log and commit index. And sends its vote for the heartbeat write request from the leader node.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/3072f302-8eb0-4541-9741-72d914e54de6)
+
 
 ## Raft node topology change 
 (cluster membership change)
