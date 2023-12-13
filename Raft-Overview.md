@@ -110,7 +110,15 @@ Now if you have random timeouts, then you are less likely to hit this type of sc
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/96fbef4a-2205-491e-89ba-33cbea1e7673)
 
-### Scenario 10 - Leader node receives majority/consensus on appending the value to the log entry
+### Scenario 10 - Leader node receives majority/consensus on appending the value and send requests to commit value
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/0b58706e-a7f4-4961-963e-d92292eebbdb)
+
+### Scenario 10 - Leader node receives majority/consensus on committing the value to the log entry
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/19008eab-f0ab-4073-b3cb-71e05dbb58f3)
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/e598ccb6-97fb-4d02-9ef7-2198c0b41fe1)
 
 
 ## Raft leader election
