@@ -6,7 +6,6 @@ Raft's approach in its algorithm is to have it be easy to understand, yet still 
 
 Paper: https://raft.github.io/raft.pdf
 
-test
 
 ## How is it different than Paxos?
 - Raft uses strong leadership, which means it tries to put as functionality as possible on the leader. The leader node plays an important role in the algorithm.
