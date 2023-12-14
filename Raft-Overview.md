@@ -160,11 +160,42 @@ Once the responses come back to the leader, nothing else happens for this Append
 
 Lets revisit the paper and see what is actually contained in this AppendEntries message.
 
-**AppendEntries RPC message:**
+### AppendEntries RPC message
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/de15afe5-0dc1-4c59-9cd9-51170c1ec4f2)
 
-**Candidates can send RequestVote RPC messages:**
+The arguments of the message are what the Leader must provide for the message before sending it to the followers. The fields under results are the fields the followers must send as a response.
+
+As noted in the image from the paper, AppendEntries RPC message can be used both as a heartbeat request and a request to replicate log entries. Until now, we saw a heartbeat request, now lets take a look at how replication log entries works - this is the heart of the Raft algorithm. Being able to replicate log entries to a majority of the nodes.
+
+Lets start with our original state, where node n3 in term 1 is the leader. No log entries are currently present.
+
+<img width="1874" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/c67014c1-9f5a-405d-8d06-dfd4d4431493">
+
+We then send a log entry request to the leader. As you can see in the bottom right of the image below, there is now a new log entry for the leader node (node n3). This log entry has been applied on the leader (not committed) and now we expect to see the leader node (n3) send a AppendEntries RPC request to the other follower nodes.
+
+<img width="1851" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/d7800270-81c0-4c73-86f0-f5099eda1d79">
+
+As expected, the leader node applied the log entry and sends a AppendEntries request to the follower nodes.
+
+<img width="1848" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/35347d98-11fc-401d-9f3b-3f9f29dc1458">
+
+<img width="1840" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/f7872bed-e3f2-4c7e-a0bd-94848cb2929e">
+
+Once the followers receive the request, they decide whether to accept and apply the log entry, or reject this request completely and not apply the entry. In our scenario they accepted and applied the log entry. 
+
+**But how does a follower know whether to accept or reject an AppendEntries request?**
+
+<img width="1843" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/09e82dee-8f9c-4865-a037-9d178b9f6e6e">
+
+Raft specifies certain conditions for followers to follow when determining whether to accept or reject a AppendEntries RPC request. Straight from the paper:
+
+<img width="365" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/2c3b1df7-a2a9-4434-bc6e-13a105f49fcb">
+
+
+
+
+### RequestVote RPC message
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fadd1422-2f49-49cc-8876-0b24fcaf5058)
 
