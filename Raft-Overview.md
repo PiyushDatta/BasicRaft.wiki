@@ -1,14 +1,22 @@
 # Raft
 
-Raft is a consensus algorithm. A consensus algorithm is used to get a group of servers/processes/nodes to arrive at an agreement (consensus) about a set of values. The algorithm itself is just a set of rules/logic/protocols designed for distributed systems by taking into account their ability to fail or fault at any given time (fault-tolerance).
+Raft is a consensus algorithm. A consensus algorithm is used to get a group of servers/nodes/state machines to arrive at an agreement (consensus) about a set of values. The algorithm itself is just a set of rules/logic/protocols designed for distributed systems by taking into account their ability to fail or fault at any given time (addressing fault-tolerance).
 
-Raft's approach in its algorithm is to have it be easy to understand, yet still provide the same correctness and fault-tolerance found in other consensus algorithms. In fact, Raft says in their paper that its equivalent to (multi-)Paxos with the same efficiency.
+Raft's approach in its algorithm is to have it be easy to understand, yet still provide the same correctness and fault-tolerance found in other consensus algorithms. In fact, Raft makes comparisons to Paxos in the paper itself.
 
 Paper: https://raft.github.io/raft.pdf
 
+Raft visualization #1 (personal favourite): https://observablehq.com/@stwind/raft-consensus-simulator
+
+Raft visualization #2: https://raft.github.io/
+
+Raft visualization #3: https://thesecretlivesofdata.com/raft/
+
 
 ## How is it different than Paxos?
-- Raft uses strong leadership, which means it tries to put as functionality as possible on the leader. The leader node plays an important role in the algorithm.
+- Raft uses strong leadership, which means it tries to put as much functionality as possible on the leader. The leader node plays an important role in the algorithm.
+-  A Raft follower node will only vote for a candidate if the candidate's log is atleast up to date plus the other criterias listed here: [Rules of the Raft Algorithm](#rules-of-the-raft-algorithm). Whereas, a Paxos follower node will vote for any candidate as long as it hasn't case a vote yet.
+- If there are uncommitted log entries from a previous term, Raft will replicate the logs in the log's original term (the term it was applied in), whereas Paxos will replicate them in the current term. You can read more into this from section 5.4.2 from the paper (Committing entries from previous terms).
 
 ## Nodes and their roles in Raft
 You can think of nodes as servers/proccesses/state machines. These nodes would have the same Raft algorithm code deployed and can be thought of to be completely identical in terms of the server logic/implementation.
@@ -16,23 +24,67 @@ You can think of nodes as servers/proccesses/state machines. These nodes would h
 You will see throughout the algorithm that these nodes take on certain states, and these states allow them to efficiently come to consensus on a particual proposed value.
 
 A node can be one of these types:
+
 1. **Leader**.
-- All proposed values and log entries only flow from this type of node (current leader node) to all other raft nodes.
-- Strong form of leadership. Very leader dependant algorithm.
-- Any node can vote for itself to become a leader, more information about this in the [Raft Consensus Algorithm](#raft-consensus-algorithm) section.
+   - All proposed values and log entries only flow from this type of node (current leader node) to all other raft nodes.
+   - Strong form of leadership. Very leader dependant algorithm.
+   - Any node can vote for itself to become a leader, more information about this in the [Raft Consensus Algorithm](#raft-consensus-algorithm) section.
 
 2. **Follower**.
-- Respond to requests from leader and candidate type nodes.
-- If this type of node does not receive any request from the leader or a candidate in a certain duration (election timeout), then it will convert its type to a candidate.
+   - Respond to requests from leader and candidate type nodes.
+   - If this type of node does not receive any request from the leader or a candidate in a certain duration (election timeout), then it will convert its type to a candidate.
 
 3. **Candidate**.
-- This type of node is trying to become a leader, but needs votes/consensus from the group before becoming the leader
-- As soon as a node becomes a candidate, it must:
-       
+   - This type of node is trying to become a leader, but needs votes/consensus from the group before becoming the leader
+   - As soon as a node becomes a candidate, it must:
      - Reset election timer
      - Increment currentTerm
      - Vote for self
      - Send requests to all other nodes to vote for this candidate node
+
+Below are some pictures to help understand what this setup might look like and to also shed light on what the examples used in this doc will look like.
+
+The circle in the image that is orange, represents the current leader node. The other circles coloured blue are representing follower nodes. Each node has a state representing their type, log entries, current term recorded, and voted for last term. In the next section you will see what these terms are and how they function within the Raft algorithm.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fba0e196-c7da-4bd1-a7e4-f47f017c637a)
+
+The candidate node is represented by the green colored circle. The circles with the letter "R" in them are the RPC requests to ask the other nodes to vote for this candidate node (termed RequestVote RPC in the paper). We'll talk more about the RPC requests messages in the later sections.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/54ac7fc7-2f4e-40d2-b07e-c83a35769e0e)
+
+You can even have 2 candidates!
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/dca0e3a7-c888-4779-9304-9f9685514246)
+
+You can even end up with all 3 types of nodes!
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/e8226b43-dcda-45a5-add8-e07305d57ca9)
+
+We'll discuss more about these scenarios later in the sections.
+
+## Raft state of all nodes
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/03d383ab-5c2f-495f-b9ff-723b64d17db5)
+
+Storing the variables in stable storage means that you store it somewhere that can persist the variable values even after a crash or reboot. Typically these would be your hard drives (SSD/HDD).
+
+Volatile means you store the variables in memory. These variable values can be lost after a crash or reboot and will not cause the Raft algorithm to break if they are lost.
+
+## Raft types of messages
+
+The Raft paper does a great job of actually defining what the messages consist of, and which nodes can send each type of request.
+
+**Leaders can send AppendEntries RPC messages:**
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/de15afe5-0dc1-4c59-9cd9-51170c1ec4f2)
+
+**Candidates can send RequestVote RPC messages:**
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fadd1422-2f49-49cc-8876-0b24fcaf5058)
+
+## Rules of the Raft Algorithm
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/ad68a797-5e3c-40c2-83bf-cae858f9ec31)
+
 
 ## Raft consensus algorithm 
 
@@ -211,6 +263,8 @@ As shown, the newly up node n4 has updated its entries log and commit index. And
 
 ## Raft node topology change 
 (cluster membership change)
+
+For next time...
 
 Sources:
 
