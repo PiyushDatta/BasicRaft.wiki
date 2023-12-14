@@ -192,8 +192,40 @@ Raft specifies certain conditions for followers to follow when determining wheth
 
 <img width="365" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/2c3b1df7-a2a9-4434-bc6e-13a105f49fcb">
 
+Lets use our visualization/example from above to answer these questions ourselves.
 
+1. Reply false if term < currentTerm
+    - Follower currentTerm is 1 and Leader currentTerm is 1, don't reply yet, move to the next condition
+2. Reply false if log doesn’t contain an entry at prevLogIndex whose term matches prevLogTerm
+    - Follower prevLogIndex is 0 and prevLogTerm is 0, since no log entries have been applied and committed. 
+    - Follower prevLogIndex is 0 and prevLogTerm is 0, since no log entries have been applied and committed.
+    - Don't reply yet, move to the next condition.
+3. If an existing entry conflicts with a new one (same index but different terms), delete the existing entry and all that
+follow it
+    - Follower doesn't have any log entry conflicts with the Leader's log entries
+    - Don't reply yet, move to the next condition.
+4. Append any new entries not already in the log
+    - Follower doesn't have the new entry that the Leader applied, so therefore, the follower must now apply this entry to its log entries.
+    - Don't reply yet, move to the next condition.
+5. If leaderCommit > commitIndex, set commitIndex = min(leaderCommit, index of last new entry)
+    - Leader's commit index has not moved yet, its still 0. Remember the leader has only applied this log entry, it hasn't committed it yet. 
+    - Don't reply yet, move to the next condition.
 
+We've made it past the 5 conditions and have applied the logs during condition 4. Since we made it this far, it means that the request has gone through successfully and we can now reply back to the Leader with a success and current term number (term = 1 in our example).
+
+This is why in our example, all the followers applied the log entry in term 1 and replied successfully for the AppendEntries request.
+
+<img width="1839" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/dc1b86c7-ea76-420c-b0bd-32424b808c4a">
+
+Once the leader node (n3) receives the successful AppendEntries response, it knows that the **majority** of the follower nodes have received and applied the log entries to their logs. Once the leader node receives the successful response, the leader node commits this log entry. The leader also updates its own commitIndex.
+
+Note that committing this entry also ensures that all preceding entries in the leader’s log, including entries created by previous leaders, are also committed. Example, if a previous term had another leader (e.g. node n2) that has a log entry that was applied in the previous term but not committed, then this new leader, node n3, will commit the log in the previous term as well (it will commit it marked with the previous term number and not the current term number).
+
+**Important:** Raft guarantees that committed entries are durable and will eventually be executed by all of the available state machines. The leader keeps track of the highest index it knows to be committed, and it includes that index in future AppendEntries RPCs (including heartbeats) so that the other servers eventually find out. Once a follower learns that a log entry is committed, it applies the log entry to its own log entries (in log order).
+
+Going back to our example, we see the successful AppendEntries responses by the majority of nodes has been received by the leader node (n3) and the leader node then commits the log entry in its own log and gives a successful response to the client. The leader node (n3) will send the updated commit index to the follower nodes on the next AppendEntries request (heartbeat or log replication).
+
+<img width="1836" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/5ec7da3d-8a11-415e-87aa-3a71f57e4bb8">
 
 ### RequestVote RPC message
 
