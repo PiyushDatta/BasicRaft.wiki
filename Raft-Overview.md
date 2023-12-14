@@ -19,6 +19,12 @@ Raft visualization #3: https://thesecretlivesofdata.com/raft/
 -  A Raft follower node will only vote for a candidate if the candidate's log is atleast up to date plus the other criterias listed here: [Rules of the Raft Algorithm](#rules-of-the-raft-algorithm). Whereas, a Paxos follower node will vote for any candidate as long as it hasn't case a vote yet.
 - If there are uncommitted log entries from a previous term, Raft will replicate the logs in the log's original term (the term it was applied in), whereas Paxos will replicate them in the current term. You can read more into this from section 5.4.2 from the paper (Committing entries from previous terms).
 
+Products using Raft and Paxos:
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/27a353cf-e5e9-4bfa-8eb4-8d2e15ea69ef)
+
+source: https://downloads.ctfassets.net/oxjq45e8ilak/1p0DAyba3tO5zoYlRb4QXM/cb9bc9f0ab2595427f2d5dd88cb22c95/PaxosVsRaft_long_version__1_.pdf
+
 ## Nodes and their roles in Raft
 You can think of nodes as servers/proccesses/state machines. These nodes would have the same Raft algorithm code deployed and can be thought of to be completely identical in terms of the server logic/implementation.
 
@@ -62,6 +68,10 @@ You can even have 2 candidates!
 You can even end up with all 3 types of nodes!
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/e8226b43-dcda-45a5-add8-e07305d57ca9)
+
+Our favourite state, the happy state. We have 1 leader, all other nodes are followers, election timeouts are being reset, nodes are all up, and no connectivity issues. Log replication in this state will be the fastest.
+
+![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/66b6b49b-95db-4e6a-980e-7346ddd83318)
 
 We'll discuss more about these scenarios later in the sections.
 
@@ -290,9 +300,7 @@ As shown, the newly up node n4 has updated its entries log and commit index. And
 
 Upcoming...
 
-## Raft node topology change 
-(cluster membership change)
-
+## Raft node topology change
 ## Raft tricks and enhancements
 
 Sources:
