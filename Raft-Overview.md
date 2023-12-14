@@ -47,7 +47,7 @@ Below are some pictures to help understand what this setup might look like and t
 
 The circle in the image that is orange, represents the current leader node. The other circles coloured blue are representing follower nodes. Each node has a state representing their type, log entries, current term recorded, and voted for last term. In the next section you will see what these terms are and how they function within the Raft algorithm.
 
-The thin white circle on the outest inner part of the circles, is the election timeout. Its a random timer on each node that runs down, once it runs down the node tries to become a leader. But this timeout can be continually reset by a request from another node.
+The thin white circle on the outest inner part of the circles, is the election timeout. Its a random timer on each node that runs down, once it runs down the node tries to become a leader (by becoming a candidate first). But this timeout can be continually reset by a request from another node.
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fba0e196-c7da-4bd1-a7e4-f47f017c637a)
 
@@ -72,7 +72,31 @@ Storing the variables in stable storage means that you store it somewhere that c
 
 Volatile means you store the variables in memory. These variable values can be lost after a crash or reboot and will not cause the Raft algorithm to break if they are lost.
 
-## Raft types of messages
+Term: "Terms act as a logical clock in Raft, and they allow servers to detect obsolete information such as stale leaders".
+
+**In stable storage:**
+
+CurrentTerm: A monotonically increasing number, starts at 0. These are exchanged on every request type.
+
+VotedFor: What node did this node vote for in the current term.
+
+log[]: A list of log entries where each log entry contains data/command for the node and the term that the entry was received by the leader.
+
+**In memory:**
+
+lastApplied: A monotonically increasing number, starts at 0. Index of highest log entry known to be applied.
+
+commitIndex: A monotonically increasing number, starts at 0. Index of highest log entry known to be committed.
+
+**If the node is also a leader, it keeps 2 extra fields in memory:**
+
+nextIndex[]: List of log entry indexes to send next to each node.
+
+matchIndex[]: List of highest log entry known to be replicated to that node.
+
+**Important**: One other in-memory object each node has is its election timeout timer. Everytime the timer resets, the node picks a new **random** time to wait before making an action. If this timer keeps getting reset on a follower node, the follower node will just keep remaining as a follower. This timer is reset anytime the node receives requests from another node. Again, each and every node has their **own random** election timeout. The randomness for the timer is to help reduce the duration of split votes, which we'll discuss more in the scenarios.
+
+## Raft types of requests/messages
 
 The Raft paper does a great job of actually defining what the messages consist of, and which nodes can send each type of request.
 
