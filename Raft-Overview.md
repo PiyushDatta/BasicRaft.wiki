@@ -227,6 +227,33 @@ Going back to our example, we see the successful AppendEntries responses by the 
 
 <img width="1836" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/5ec7da3d-8a11-415e-87aa-3a71f57e4bb8">
 
+To make sense of this on our visualizer, the line after the entry log (as shown for node 3) means the entry has been committed. The line before the entry log means the entry has been applied. So from below, you can see the entry log has been applied on all the followers but only committed on the leader.
+
+<img width="129" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/ca479110-3087-4596-a777-27e077d68fe3">
+
+Next we'll see what happens on the next AppendEntries request (this time it will be a heartbeat request since we didn't receive a new client request for a new log entry).
+
+<img width="1848" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/bff1f859-bdfb-4c01-8232-3783b11c3845">
+
+<img width="1839" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/d454fa88-5951-4d9c-b29f-408c8fd77c6a">
+
+You can see from below, once the new AppendEntries request is received and accepted by the follower nodes, the follower nodes update their commit index (based on rule/condition 5 from above). And once they update their commit index, you can see from our visualizer that the line is after the number.
+
+<img width="1835" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/05781d5b-dfa2-46cd-88b3-f699464ac157">
+
+<img width="1847" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/8f16de36-9453-473c-a47c-10a3caea69f8">
+
+Our final state - all log entries are durable and committed on all nodes.
+<img width="1841" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/16611477-62f2-443d-96ea-83c96db3063c">
+
+Now we have a general idea of how consensus works in the Raft algorithm. Now we know the steps to send and accept/reject heartbeat requests, send and accept/reject commit requests for a new log entries, and even how these log entries are applied and then later committed on all the Raft nodes.
+
+So we know the regular operations of Raft when theres a leader present. We also know that the Raft algorithm can't accept new log entries without a leader being present. 
+
+**But how do we elect a new leader in the first place?**
+
+This is what we'll explore in the next section.
+
 ### RequestVote RPC message
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fadd1422-2f49-49cc-8876-0b24fcaf5058)
