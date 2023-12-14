@@ -256,7 +256,55 @@ This is what we'll explore in the next section.
 
 ### RequestVote RPC message
 
+Before diving into how leader election works in Raft, lets first look at the RPC message used to elect a leader.
+
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fadd1422-2f49-49cc-8876-0b24fcaf5058)
+
+We're not going to cover the terms here, since we've already covered these terms earlier. If you are still unfamiliar with this terms please leave a comment or look back at the earlier parts of this doc.
+
+All nodes start as followers when you first start the system. When a follower's election timeout elapses/times out and it hasn't received any requests from any other node, it changes its own type to become a candidate and votes for itself to become a leader. Note, it only votes for itself, meaning its vote count is at 1 as a candidate. This candidate node cannot become a leader node without a majority of the votes. So in a system of 5 nodes, the candidate node needs a total of 3 votes to be able to become a leader. It has 1 vote from itself, so its needs 2 more nodes from the other nodes. Also important to note, any node in the system can only vote once (for one node including itself) in the given term.
+
+<img width="1847" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/25566f3d-17c4-45af-a66c-47efc4827888">
+
+Okay so lets see this in action once the election timeout passes. Node n5 should be the first one to become a candidate since the node's election timeout is about to run out.
+
+<img width="1844" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/4445c5aa-9882-4239-af0b-53fd59bfbbd0">
+
+As we suspected, from the image below, node n5 becomes a candidate and sends this RequestVote request RPC message to all other follower nodes. This node n5, which is a candidate, also followed the steps before becoming a candidate which are:
+  - Reset election timer (it did)
+  - Increment currentTerm (incremented from term 0 to term 1)
+  - Vote for self (votedFor went from blank to n5, which is itself)
+  - Send requests to all other nodes to vote for this candidate node (it did)
+
+<img width="1838" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/e9c67606-13f4-436d-89b8-c48cff5d7e5d">
+
+The RequestVote RPC request is denoted in our visualizer as a white circle (similar to AppendEntries message) but with the letter "R" in the middle.
+
+<img width="93" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/0448a4c1-dd93-430c-807c-67b19569f0a3">
+
+Lets keep going and see what happens.
+
+<img width="1844" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/2299947b-ae52-44d0-afc5-b472eb931301">
+
+So now the followers all did their checks to see if they can vote for node n5, once their checks passed, they reset their election timeouts, set votedFor as n5 incase some other node tries to elect itself as the leader, and finally send a successful RequestVote response message to the candidate node it voted for (node n5).
+
+The RequestVote response is denoted as a white circle with letters "Rr" written inside of it.
+
+<img width="333" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/726f12dc-e20e-40d1-afaa-6ccb5dd0e4f2">
+
+Once the candidate node (n5) receives a majority of the votes, it send a AppendEntries request right away (heartbeat request) to all the follower nodes.
+
+<img width="1840" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/f27e9619-977e-4989-ad82-187515890f1b">
+
+<img width="1846" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/d2375c38-b3f8-416f-b593-bc8ff89f6bfe">
+
+And once the new leader (node n5) of term receives success responses for the AppendEntries, we've established a leader and client requests can flow through.
+
+<img width="1845" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/5a192dc3-ffa5-48ce-bf7d-3c193fcb3fd1">
+
+**Important:** When the candidate receives a RequestVote RPC request message, it checks the below conditions before sending back a successful response message.
+
+<img width="363" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/fcdb4f10-b125-4cd2-b219-3c0f783ed1f4">
 
 ## Rules of the Raft Algorithm
 
