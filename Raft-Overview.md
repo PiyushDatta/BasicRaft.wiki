@@ -114,6 +114,7 @@ The leader node which is marked as orange, has a currentTerm of 1 and it voted f
 <img width="207" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/5fd089a8-ee95-411b-88d6-a36d2d3c6237">
 
 The follower nodes, marked as blue, have their currentTerm values the same as the leader, 1,  and they voted for the current leader in this term (votedFor: n3).
+
 <img width="469" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/7236505c-cdb8-4196-8633-d9101dd58ec7">
 
 ## Raft types of requests/messages
@@ -154,6 +155,10 @@ Once the responses come back to the leader, nothing else happens for this Append
 <img width="1864" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/cfcc997e-4337-4a18-ab77-9a08604d5bb3">
 
 <img width="1853" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/ad67db0e-1253-4d58-8f84-cbb7976b28fd">
+
+
+
+Lets revisit the paper and see what is actually contained in this AppendEntries message.
 
 **AppendEntries RPC message:**
 
