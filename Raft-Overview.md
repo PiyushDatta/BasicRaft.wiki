@@ -35,7 +35,7 @@ A node can be one of these types:
 1. **Leader**.
    - All proposed values and log entries only flow from this type of node (current leader node) to all other raft nodes.
    - Strong form of leadership. Very leader dependant algorithm.
-   - Any node can vote for itself to become a leader, more information about this in the [Raft Consensus Algorithm](#raft-consensus-algorithm) section.
+   - Any candidate type node can vote for itself to become a leader during an election, more information about this in the [Raft Consensus Algorithm](#raft-consensus-algorithm) section.
 
 2. **Follower**.
    - Respond to requests from leader and candidate type nodes.
@@ -53,7 +53,7 @@ Below are some pictures to help understand what this setup might look like and t
 
 The circle in the image that is orange, represents the current leader node. The other circles coloured blue are representing follower nodes. Each node has a state representing their type, log entries, current term recorded, and voted for last term. In the next section you will see what these terms are and how they function within the Raft algorithm.
 
-The thin white circle on the outest inner part of the circles, is the election timeout. Its a random timer on each node that runs down, once it runs down the node tries to become a leader (by becoming a candidate first). But this timeout can be continually reset by a request from another node.
+The thin white circular bar on the outest inner part of the circles, is the election timeout. Its a random timer on each node that runs down, once it runs down the node tries to become a leader (by becoming a candidate first). But this timeout can be continually reset by a request from another node.
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fba0e196-c7da-4bd1-a7e4-f47f017c637a)
 
@@ -73,16 +73,16 @@ Our favourite state, the happy state. We have 1 leader, all other nodes are foll
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/66b6b49b-95db-4e6a-980e-7346ddd83318)
 
-We'll discuss more about these scenarios later in the sections.
+We'll discuss more about these scenarios in the later sections.
 
 ## Raft state of all nodes
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/03d383ab-5c2f-495f-b9ff-723b64d17db5)
 
-Storing the variables in stable storage means that you store it somewhere that can persist the variable values even after a crash or reboot. Typically these would be your hard drives (SSD/HDD).
+Storing the variables in stable storage means that you store the variables somewhere where the values can be retrieved even after a crash or reboot. Typically these would be your hard drives (SSD/HDD).
 
-Volatile means you store the variables in memory. These variable values can be lost after a crash or reboot and will not cause the Raft algorithm to break if they are lost.
+Volatile means you store the variables in memory. The values for these variables can be lost after a crash or reboot and will not cause the Raft algorithm to break if they are lost.
 
-Term: "Terms act as a logical clock in Raft, and they allow servers to detect obsolete information such as stale leaders".
+Term: A monotonically increasing number, starts at 0. "Terms act as a logical clock in Raft, and they allow servers to detect obsolete information such as stale leaders". Terms are only incremented during a leader election.
 
 **In stable storage:**
 
@@ -102,15 +102,60 @@ commitIndex: A monotonically increasing number, starts at 0. Index of highest lo
 
 nextIndex[]: List of log entry indexes to send next to each node.
 
-matchIndex[]: List of highest log entry known to be replicated to that node.
+matchIndex[]: List of highest log entry known to be replicated to each node.
 
 **Important**: One other in-memory object each node has is its election timeout timer. Everytime the timer resets, the node picks a new **random** time to wait before making an action. If this timer keeps getting reset on a follower node, the follower node will just keep remaining as a follower. This timer is reset anytime the node receives requests from another node. Again, each and every node has their **own random** election timeout. The randomness for the timer is to help reduce the duration of split votes, which we'll discuss more in the scenarios.
 
+As a recap lets look back at our visualizer:
+<img width="1835" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/f73eefb3-8575-48a5-9d98-74161b40f0c5">
+
+The leader node which is marked as orange, has a currentTerm of 1 and it voted for itself in term 1 (votedFor: n3).
+
+<img width="207" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/5fd089a8-ee95-411b-88d6-a36d2d3c6237">
+
+The follower nodes, marked as blue, have their currentTerm values the same as the leader, 1,  and they voted for the current leader in this term (votedFor: n3).
+<img width="469" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/7236505c-cdb8-4196-8633-d9101dd58ec7">
+
 ## Raft types of requests/messages
 
-The Raft paper does a great job of actually defining what the messages consist of, and which nodes can send each type of request.
+Now lets take a look at what kind of messages are being sent back and forth between these nodes. The Raft paper does a great job of actually defining what the messages consist of, and which nodes can send each type of request.
 
-**Leaders can send AppendEntries RPC messages:**
+Our current state.
+<img width="1842" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/1db03ff7-cb9a-4593-9eb8-7e06aec3ea70">
+
+As you can see on the bottom right, there are currently no log entries.
+
+<img width="216" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/2613b970-8387-4ae2-918f-eb79fa1020fb">
+
+Now, lets see what the system does without a client submitting a request. You can see below that the timer is going to run out on the leader.
+
+<img width="1838" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/c83ae472-4f62-42ce-93dc-6ca2f9891c53">
+
+The leader node now sends an AppendEntries RPC message once its timer elapses/runs out.
+
+<img width="1839" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/0d6df911-1127-4126-b4a7-c4256da96f7c">
+
+This AppendEntries RPC message is a common message type used by the Raft algorithm. The message acts both as a heartbeat write and a log replication message (to replicate log entries/data to other nodes). This AppendEntries RPC message can only be sent by the leader. In our visualizer these AppendEntries Request RPC messages are marked as white circles with the letter "A" inside.
+
+<img width="218" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/0cb87e97-0f13-4750-8958-2e4b24530c0e">
+
+Now lets see what happens when the follower nodes receive this AppendEntries RPC request message.
+
+<img width="1846" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/62c8812d-f907-4734-b04f-9536411866cb">
+
+<img width="1859" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/cd1954a3-3167-43f5-a96f-fac48962f75a">
+
+As you can see, the follower nodes receive the request, accept the request (this time around), reset their timers, and send back a AppendEntries RPC response message. The AppendEntries response message is denoted in our visualizer by a white circle with the letters "Ar" inside of them.
+
+<img width="237" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/888e3eb8-a74d-4110-90aa-0bcdce083a3e">
+
+Once the responses come back to the leader, nothing else happens for this AppendEntries request/response interaction.
+
+<img width="1864" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/cfcc997e-4337-4a18-ab77-9a08604d5bb3">
+
+<img width="1853" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/ad67db0e-1253-4d58-8f84-cbb7976b28fd">
+
+**AppendEntries RPC message:**
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/de15afe5-0dc1-4c59-9cd9-51170c1ec4f2)
 
