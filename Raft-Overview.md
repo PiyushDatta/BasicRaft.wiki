@@ -12,6 +12,7 @@ Raft visualization #2: https://raft.github.io/
 
 Raft visualization #3: https://thesecretlivesofdata.com/raft/
 
+**NOTE:** The original Raft paper and the one we'll be discussing in this document is **not** byzantine fault-tolerant. For a byzantine fault-tolerant Raft paper, please refer to: https://www.scs.stanford.edu/14au-cs244b/labs/projects/copeland_zhong.pdf or others like it.
 
 ## How is it different than Paxos?
 - Raft uses strong leadership, which means it tries to put as much functionality as possible on the leader. The leader node plays an important role in the algorithm.
@@ -45,6 +46,8 @@ A node can be one of these types:
 Below are some pictures to help understand what this setup might look like and to also shed light on what the examples used in this doc will look like.
 
 The circle in the image that is orange, represents the current leader node. The other circles coloured blue are representing follower nodes. Each node has a state representing their type, log entries, current term recorded, and voted for last term. In the next section you will see what these terms are and how they function within the Raft algorithm.
+
+The thin white circle on the outest inner part of the circles, is the election timeout. Its a random timer on each node that runs down, once it runs down the node tries to become a leader. But this timeout can be continually reset by a request from another node.
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/fba0e196-c7da-4bd1-a7e4-f47f017c637a)
 
@@ -261,12 +264,19 @@ As shown, the newly up node n4 has updated its entries log and commit index. And
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/3072f302-8eb0-4541-9741-72d914e54de6)
 
 
+Upcoming...
+
 ## Raft node topology change 
 (cluster membership change)
 
-For next time...
+## Raft tricks and enhancements
 
 Sources:
 
 1. https://raft.github.io/raft.pdf
 2. https://raft.github.io/
+3. https://www.scs.stanford.edu/14au-cs244b/labs/projects/copeland_zhong.pdf
+4. https://observablehq.com/@stwind/raft-consensus-simulator
+5. https://ics.uci.edu/~cs237/reading/Paxos_vs_Raft.pdf
+6. https://www.vldb.org/pvldb/vol13/p3072-huang.pdf
+7. https://downloads.ctfassets.net/oxjq45e8ilak/1p0DAyba3tO5zoYlRb4QXM/cb9bc9f0ab2595427f2d5dd88cb22c95/PaxosVsRaft_long_version__1_.pdf
