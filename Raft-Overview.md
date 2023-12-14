@@ -310,6 +310,10 @@ And once the new leader (node n5) of term receives success responses for the App
 
 ![image](https://github.com/PiyushDatta/BasicRaft/assets/23441322/ad68a797-5e3c-40c2-83bf-cae858f9ec31)
 
+Notes on timing
+
+<img width="386" alt="image" src="https://github.com/PiyushDatta/BasicRaft/assets/114387298/40100cd6-87c4-4c58-907b-8a3b3fed5f5c">
+
 
 ## Raft consensus algorithm 
 
